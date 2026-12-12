@@ -28,7 +28,7 @@ const profileReferenceDir = (entry: CliEntry) => path.join(entry.skillDir!, 'ref
 
 export function profileIndexText(def: CliDef): string {
   const rows = Object.entries(def.profiles ?? {}).map(
-    ([name, profile]) => `- [${name}](profiles/${name}.commands.md) — ${profile.summary}; [OpenAPI](profiles/${name}.openapi.json)`,
+    ([name, profile]) => `- [${name}](profiles/${name}.commands.md) — ${profile.summary.replace(/[\s.;:,]+$/, '')}; [OpenAPI](profiles/${name}.openapi.json)`,
   );
   return `# ${def.binary} focused profiles
 

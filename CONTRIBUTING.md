@@ -35,9 +35,11 @@ An item is a folder `library/<name>/`:
 | `SKILL.md` | The agent skill: frontmatter `name: <binary>` and a description of what it does and when to use it, then the rules and recipes in `bash` blocks |
 | `item.ts` | The manifest: `name`, `binary`, `summary`, `def`, `files` (the sources to copy) and `requires` (tools on the machine) |
 
-Use `CliDef.profiles` when agents should load only a focused subset of operations. Profiles select operation IDs from
-the same definition; `ocli add` emits the full runtime schema plus profile-specific OpenAPI documents and references
-under the skill's `references/profiles/` folder. Load only the profile needed for a task.
+Use `CliDef.profiles` when agents should load only a focused subset of operations. Each profile selects operation IDs
+from the same definition; overlap is fine when an operation serves multiple workflows. The full spec and handlers
+remain authoritative for the CLI. `writeCli` and `ocli add` generate the full spec, one focused spec per profile,
+`references/profiles.md`, and profile schemas/references under `references/profiles/`. Keep profile descriptions
+task-oriented, and have the skill direct agents to load one relevant profile rather than the full schema by default.
 
 Register it in [library/index.ts](library/index.ts) and add item-specific tests under
 `library/<name>/test/<source-file>.test.ts` (for example, `handlers.test.ts`). Keep one focused test file per source file,

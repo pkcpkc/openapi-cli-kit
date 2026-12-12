@@ -17,6 +17,7 @@ export const gimp: LibraryItem = {
     'bundle-handlers.ts',
     'pdb-handlers.ts',
     'script-handlers.ts',
+    'ops.ts',
   ],
   requires: [
     {

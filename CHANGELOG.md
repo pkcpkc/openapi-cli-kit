@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org).
 
+## 0.3.0
+
+- GIMP: `batch` runs several image and layer operations on one load and one save, each entry checked against its
+  command's schema; a failure writes nothing and names the entry.
+- GIMP: new layer commands `duplicate`, `replace`, `scale`, `crop`, `resize`, `mask-set`, `mask-remove`, `render`,
+  `mask-render` and `copy`, `layers set --offset` and `--composite`, and `image canvas` (the canvas size without scaling).
+- GIMP: `layers list` reports each item's `id` and `filters`, and the file's `modified` time.
+- GIMP: commands that change a project may write it onto itself, through a temporary file.
+- GIMP: the image and layer operations live in `python/helpers.py` (`OPERATIONS`); a single command is a batch of one.
+- The profile index (`references/profiles.md`) drops a summary's closing punctuation before its `;`, so a summary
+  ending in a period no longer reads `.;`.
+
 ## 0.2.0
 
 - Add GIMP as a library CLI alongside ImageMagick, with image, layers, PDB and script profiles.

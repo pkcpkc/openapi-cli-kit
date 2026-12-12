@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { gimpHandlers } from '../handlers.ts';
-import { fakeGimp, hasGimp, runGimpCli, solidPng } from './support.ts';
+import { fakeGimp, hasGimp, opsAnswer, runGimpCli, scriptOps, solidPng } from './support.ts';
 
 describe('GIMP image handlers', () => {
   it('assembles repeated input files as bottom-to-top layers and protects its inputs', async () => {
@@ -31,39 +31,33 @@ describe('GIMP image handlers', () => {
     expect(overwrite.err).toMatch(/different path/);
     fs.rmSync(directory, { recursive: true, force: true });
   });
-  it('builds typed scripts for editable text, masks and non-destructive filters', async () => {
+  it('runs text, masks and filters as typed operations of one batch', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-image-'));
     const input = path.join(directory, 'source.xcf');
     fs.writeFileSync(input, 'fixture');
+    const seen: Array<Record<string, unknown>> = [];
     const { fake } = fakeGimp((script) => {
-      expect(script).toContain('Gimp.TextLayer.new');
-      expect(script).toContain('layer.set_color(Gegl.Color.new("#ffffff"))');
-      return { file: path.join(directory, 'result.xcf'), width: 20, height: 10, format: 'XCF', layers: 2 };
+      seen.push(...scriptOps(script));
+      expect(script).toContain('results = run_operations(image, OPS)');
+      return opsAnswer([{ path: 'Root/Sample' }]);
     });
     const text = await runGimpCli(gimpHandlers(fake), [
       'image', 'text', 'add', input, '--text', 'Sample', '--font', 'auto', '--size', '32', '--color', '#ffffff', '--at', '2,3',
       '--out', path.join(directory, 'result.xcf'), '--json',
     ]);
-    expect(text.code).toBe(0);
+    expect(text.code, text.err).toBe(0);
+    expect(text.json()).toEqual({ file: path.join(directory, 'result.xcf'), width: 20, height: 10, format: 'XCF', layers: 2, path: 'Root/Sample' });
 
-    const maskFake = fakeGimp((script) => {
-      expect(script).toContain('Gimp.AddMaskType.WHITE');
-      expect(script).toContain('layer.add_mask(mask)');
-      return { file: path.join(directory, 'masked.xcf'), width: 20, height: 10, format: 'XCF', layers: 1 };
-    }).fake;
-    const mask = await runGimpCli(gimpHandlers(maskFake), ['layers', 'mask-add', input, 'Background', '--type', 'white', '--out', path.join(directory, 'masked.xcf')]);
-    expect(mask.code).toBe(0);
-
-    const filterFake = fakeGimp((script) => {
-      expect(script).toContain('"gegl:gaussian-blur"');
-      expect(script).toContain('config.set_property("std-dev-x", 4)');
-      expect(script).toContain('layer.append_filter(filter)');
-      return { file: path.join(directory, 'blurred.xcf'), width: 20, height: 10, format: 'XCF', layers: 1 };
-    }).fake;
-    const filter = await runGimpCli(gimpHandlers(filterFake), [
-      'image', 'effect', input, '--preset', 'blur', '--amount', '4', '--out', path.join(directory, 'blurred.xcf'),
+    const mask = await runGimpCli(gimpHandlers(fake), ['layers', 'mask-add', input, 'Background', '--type', 'white', '--out', path.join(directory, 'masked.xcf')]);
+    expect(mask.code, mask.err).toBe(0);
+    const filter = await runGimpCli(gimpHandlers(fake), ['image', 'effect', input, '--preset', 'blur', '--amount', '4', '--out', path.join(directory, 'blurred.xcf')]);
+    expect(filter.code, filter.err).toBe(0);
+    expect(seen).toEqual([
+      { op: 'image-text-add', text: 'Sample', font: 'auto', size: 32, color: '#ffffff', at: [2, 3] },
+      { op: 'layers-mask-add', layer: 'Background', type: 'WHITE' },
+      { op: 'image-effect', preset: 'blur', amount: 4 },
     ]);
-    expect(filter.code).toBe(0);
+    expect(fs.readdirSync(directory).filter((name) => name.startsWith('.'))).toEqual([]);
     fs.rmSync(directory, { recursive: true, force: true });
   });
   it('assembles, inspects, exports and adds a mask to a real multi-format project', async () => {

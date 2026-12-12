@@ -8,8 +8,10 @@ description: Import, export and edit images with GIMP 3, including nested groups
 `gimp-cli` runs GIMP 3's non-interactive Python batch interpreter. Use it when an image needs editable layers,
 groups, masks, text or GIMP filters, or when an installed GIMP plug-in provides a format or procedure that a
 pixel-only tool does not. Input and output formats depend on the GIMP version and plug-ins installed locally.
-For agent tasks, load only the relevant focused schema from [the profile index](references/profiles.md). The full
-command reference in [commands.md](references/commands.md) is optional when that broader view is useful.
+For an agent task, start with one focused schema from [the profile index](references/profiles.md) and its command
+reference. Load a second profile only when the task crosses categories; the full command reference in
+[commands.md](references/commands.md) is a broader alternative, not the default. Profiles reduce advertised context,
+not CLI capability or permissions.
 
 ## Choose an OpenAPI profile
 
@@ -23,9 +25,9 @@ When exposing GIMP to an agent through an OpenAPI tool integration, load the sch
 | `pdb` | Discovering and inspecting procedures installed in this GIMP | [pdb.openapi.json](references/profiles/pdb.openapi.json) |
 | `script` | Running a custom trusted Python batch script | [script.openapi.json](references/profiles/script.openapi.json) |
 
-These are focused views of the same `gimp-cli`, not separate executables. The integration must load the selected
-schema; the regular CLI launcher continues to use the full contract. A profile narrows the operations advertised to
-the agent, but it is not a security boundary.
+These are focused views of the same `gimp-cli`, not separate executables. `batch` appears in both image and layers
+because either workflow may need it. The integration loads the selected schema; the regular CLI launcher continues
+to use the full contract. Profiles are not a security boundary.
 
 ## Layer tree and order
 
@@ -43,6 +45,50 @@ the agent, but it is not a security boundary.
 - `layers mask-add` supports the five common initial masks: `white`, `black`, `alpha`, `alpha-transfer`, and
   `copy`. GIMP may reject a mask type when the target or image state does not support it.
 - `image effect --layer PATH` adds a non-destructive blur, grayscale or sharpen GEGL filter to a layer or group.
+- GIMP keeps layer names unique in an image: a second `image` becomes `image #1`, and copies get ` copy` or ` #n`.
+  Always take paths from `layers list` (or from the `path` a command answers) rather than building them from names.
+- `layers list` also reports each item's `id` (GIMP's, stable within one run only), its `filters`, and the file's
+  `modified` time, to notice when someone else changed the file.
+
+## Editing one layer
+
+- `layers duplicate` copies a layer or group (children, masks and filters along), right above it or `--to` a group;
+  `--hidden` hides the copy. Clone-then-change: duplicate hidden, then change the original.
+- `layers replace --from FILE` puts new pixels into a layer and keeps its name, place, visibility, opacity, mode and
+  mask (the mask stays where it is on the canvas).
+- `layers set --offset X,Y` moves it, `--composite perceptual` composites it in sRGB as browsers do (GIMP's default for
+  normal layers is linear light, which draws semi-transparent pixels differently); `layers scale --size WxH` scales it (or a group) keeping its top-left corner;
+  `layers crop --rect` crops its own pixels in place; `layers resize --size --at` grows or shrinks its bounds.
+- `layers mask-set --from MASK.png` sets a mask from an opaque greyscale image of the layer's size (white shows);
+  `--multiply` hides more on top of the mask that is there; `--invert`; `--enabled=false` leaves it out without losing
+  it. `layers mask-remove` drops it, `--apply` burns it in (a group is merged into one layer for that).
+- `layers render --out X.png` writes one layer or group as it shows, tight to its bounds (with its `x`, `y`) or
+  `--canvas`-sized; `layers mask-render` writes the mask alone. Both only read the project.
+- `layers copy --into OTHER.xcf` copies a layer or group into another project with its children and masks.
+- Commands that change the project may write it onto itself (`--out` the same file): it is written under a temporary
+  name and renamed, so a failure leaves it as it was.
+
+## Batches
+
+`gimp-cli batch IMAGE --ops ops.json --out IMAGE --json` (or the JSON on stdin) runs several operations on one load and
+one save, which is much faster than one command each (every command starts GIMP). Each entry is `{"op": <operation id>,
+...fields}`: the command's arguments and flags by name, without the image, `--json` and the project's `--out`.
+
+```json
+[
+  { "op": "layers-duplicate", "layer": "Root/Stan/image", "to": "Root/Stan/history", "name": "v2", "hidden": true },
+  { "op": "layers-replace", "layer": "Root/Stan/image", "from": "fixed.png" },
+  { "op": "layers-render", "layer": "Root/Stan/image", "out": "cache/stan.png" },
+  { "op": "image-export", "out": "cache/panel.png" }
+]
+```
+
+- Every entry is checked against its command's schema before GIMP starts; they run in order, and reads see the changes
+  before them.
+- Nothing is written unless all succeed; a failure names the entry (`ops[i]`, and `op` in the `--json` error).
+- Without `--out` a batch only reads; an operation that changes the image is refused.
+- Allowed: every `layers-*` operation but `layers-export` and `layers-import`, and `image-export`, `image-effect`,
+  `image-text-add`, `image-resize`, `image-crop`, `image-transform`, `image-canvas`.
 
 ## Formats and layer bundles
 
@@ -76,6 +122,11 @@ gimp-cli image assemble --layer background.jpg --layer subject.png --layer detai
 
 # Inspect paths and masks
 gimp-cli layers list project.xcf --json | jq '.layers'
+
+# Clone, hide, then change, as one batch; then render the layer for a viewer
+gimp-cli batch project.xcf --ops fix.json --out project.xcf --json
+gimp-cli layers render project.xcf Root/Subject --out subject.png --json | jq '{x, y, width, height}'
+gimp-cli layers mask-set project.xcf Root/Subject --from erase.png --multiply --out project.xcf
 
 # Add a folder, group existing siblings, and place a layer inside a folder
 gimp-cli layers group-add project.xcf --parent Root --name Typography --out folders.xcf

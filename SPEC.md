@@ -89,6 +89,14 @@ The kit's DSL fills these in, and a document written by hand MAY follow them:
 - Each CLI comes with an agent skill: `<skills>/<binary>/SKILL.md` written by hand, and `references/commands.md`
   generated from the document.
 
+### Focused profiles (kit-level)
+
+The kit may define named profiles as focused views of one CLI, selected by operation ID. A generated profile contains
+only those paths and their referenced components. It remains valid OpenAPI, but is not a separate executable contract:
+the launcher uses the full spec, and all handlers remain available. Profiles reduce the schema an agent needs to load;
+they do not restrict access or provide a security boundary. Profile definitions belong to the kit DSL, not the
+serialized `x-cli-*` extensions.
+
 ## 6. Extension fields
 
 | Field | Where | Type | Meaning |

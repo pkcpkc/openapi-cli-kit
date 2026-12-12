@@ -59,7 +59,7 @@ The copy is yours, as with code generators: change it freely, and keep it in ste
 | Item | Binary | What | Needs |
 | --- | --- | --- | --- |
 | `imagemagick` | `magick-cli` | `info`, `resize`, `crop`, `trim`, `pad`, `convert`, `overlay`, `grid`, `adjust`, `effect`, `transparent`, `compare` on image files | ImageMagick 7 (`magick`, or `MAGICK_BINARY`) |
-| `gimp` | `gimp-cli` | Common-format import/export, image edits, nested groups/layers, masks, layer bundles, custom scripts, PDB discovery and focused OpenAPI profiles | GIMP 3 (`gimp`, macOS GIMP.app, or `GIMP_BINARY`) |
+| `gimp` | `gimp-cli` | Common-format import/export, image edits, nested groups/layers, masks, per-layer edits and renders, cross-project copies, batches of operations in one GIMP start, layer bundles, custom scripts, PDB discovery and focused OpenAPI profiles | GIMP 3 (`gimp`, macOS GIMP.app, or `GIMP_BINARY`) |
 
 ### From an MCP server
 
@@ -141,10 +141,26 @@ The DSL fills in the conventions of SPEC.md:
 A CLI can word the standard outcomes its own way (`responses`), and replace the shared `Task` or `Error` schema
 (`schemas`).
 
-For a CLI with many commands, `profiles` can define focused OpenAPI views by operation ID. Each profile has a
-`summary`, `description`, `examples`, and `operationIds`. The full spec stays the runtime contract; `writeCli` and
-`ocli add` also write smaller profile specs and references, so an agent can load only the image, layer, or scripting
-commands relevant to its task.
+### Focused profiles
+
+Profiles keep large CLIs' agent-facing schemas small. A profile selects operation IDs from the same definition; it is
+not a separate CLI or a permission boundary. The launcher still uses the full spec.
+
+```mermaid
+flowchart LR
+  D["CLI definition<br/>operations + profiles"] --> G["Build / ocli add"]
+  G --> F["Full OpenAPI"]
+  F --> L["CLI launcher<br/>all commands"]
+  G --> P["Focused OpenAPI<br/>+ skill references"]
+  T["Agent task"] --> S["Load one relevant profile"]
+  P --> S
+  S --> A["Agent"]
+  A --> L
+```
+
+`writeCli` and `ocli add` generate the full and focused specs plus profile references. The integration chooses and
+loads a focused schema; the CLI itself remains complete. GIMP is the reference example: `gimp-cli` has `image`,
+`layers`, `pdb` and `script` profiles. Start with one profile and add another only when the task crosses categories.
 
 ### The API
 

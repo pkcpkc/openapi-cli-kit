@@ -111,7 +111,7 @@ ${action
   .map((line) => `    ${line}`)
   .join('\n')}
 except CliFailure as error:
-    emit({"_status": error.status, "_error": str(error)})
+    emit({"_status": error.status, "_error": str(error), "_op": getattr(error, "op", None)})
 except ImportError as error:
     emit({"_status": 503, "_error": str(error)})
 except Exception as error:
@@ -162,7 +162,8 @@ export async function batch(run: GimpRun, action: string): Promise<Record<string
     if (typeof payload._error === 'string') {
       const status = payload._status === 400 ? 400 : payload._status === 404 ? 404 : payload._status === 503 ? 503 : 500;
       const hint = status === 503 ? 'Install GIMP 3 with Python support and check GIMP_BINARY' : undefined;
-      throw new CliError(status, payload._error, hint);
+      // A failing operation of `run_operations()` says which one it was
+      throw new CliError(status, payload._error, hint, typeof payload._op === 'number' ? { op: payload._op } : undefined);
     }
     return payload;
   } finally {

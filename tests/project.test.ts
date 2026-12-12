@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSpec, cliProblems, lintSpec, skillCalls, writeCli, type CliDef, type CliEntry } from '../src/index.ts';
+import { profileIndexText } from '../src/project.ts';
 import { tempDir } from './helpers.ts';
 
 const def: CliDef = {
@@ -74,6 +75,12 @@ describe('a project CLI', () => {
     expect(written).toContain(path.join('skill', 'references', 'profiles', 'read.openapi.json'));
     expect(written).toContain(path.join('skill', 'references', 'profiles', 'read.commands.md'));
     expect(cliProblems(profiledEntry)).toEqual([]);
+  });
+
+  it("lists each profile in the index without doubling its summary's closing period", () => {
+    const index = profileIndexText({ ...def, profiles: { read: { summary: 'Read things.', description: 'A focused read-only contract.', examples: ['tool item get a1 --json'], operationIds: ['get'] } } });
+    expect(index).toContain('— Read things; [OpenAPI](profiles/read.openapi.json)');
+    expect(index).not.toContain('.;');
   });
 
   it('is in step once written, with a skill whose examples parse', () => {

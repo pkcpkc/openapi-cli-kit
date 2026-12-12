@@ -31,7 +31,7 @@ if (entry.endsWith('.ts')) {
     process.exit(1);
   }
 }
-const { serve } = await import('../dist/cli2openapi/index.js');
+const { serve } = await import('../dist/src/serve/index.js');
 const { pathToFileURL } = await import('node:url');
 const { resolve } = await import('node:path');
 const mod = await import(pathToFileURL(resolve(process.cwd(), entry)).href);

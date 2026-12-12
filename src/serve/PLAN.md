@@ -1,4 +1,4 @@
-# cli2openapi — serve a CLI's OpenAPI document as REST
+# src/serve — serve a CLI's OpenAPI document as REST
 
 **Goal:** take any `x-cli` document (`<binary>.openapi.json`) and serve it as a plain REST API — real HTTP routes
 bound to the same handlers as the CLI, plus a pure OpenAPI 3.1 document and Swagger UI at `/docs`. The HTTP surface
@@ -40,13 +40,13 @@ Stripping is ~15 lines over the already-parsed `CliSpec`; no second source of tr
 ## 3. Architecture
 
 ```
-cli2openapi/
-  server.ts     createServer(spec, handlers, options) → HTTP app
+src/serve/
+  server.ts     createApp(spec, handlers, options) → HTTP app, serve() → listener
   request.ts    HTTP request → HandlerInput  (param coercion, body parse)
-  response.ts   HandlerResult / CliError → HTTP Response
+  response.ts   HandlerResult / CliError → HTTP outcome
   pure.ts       strip x-cli-* → the served document
   docs.ts       /docs (Swagger UI), /openapi.json, /openapi.cli.json, /health
-  test/         vitest against a real server on an ephemeral port
+tests/serve.test.ts, tests/serve-conformance.test.ts — vitest against a real server on an ephemeral port
 ```
 
 Wiring into the existing kit:
@@ -133,7 +133,7 @@ magick-cli serve --port 8787        # serves the same handlers over HTTP
    array flags, `duration`/`path` formats.
 3. **M3 — packaging**: `serve` subcommand wired into `src/tool/main.ts` and library launchers; export
    `createServer`/`serve` from `src/index.ts`; README section + SPEC.md cross-reference ("the same document can be
-   served over REST; see cli2openapi/").
+   served over REST; see src/serve/").
 4. **M4 — hardening**: body limit, token middleware, CORS option, request log; a `tests/server.test.ts` matrix run
    over *every* spec in `specs/` and `library/*/`, asserting each operation round-trips (this doubles as a spec
    conformance suite: any operation the server can't route is a lint failure).

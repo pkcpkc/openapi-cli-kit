@@ -4,10 +4,10 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
-- **cli2openapi**: serve a CLI's OpenAPI document as REST (`openapi-cli-kit/serve`, and the `cli2openapi` launcher):
+- **serve** (`src/serve`): an OpenAPI document served as REST (`openapi-cli-kit/serve`, and the `cli2openapi` launcher):
   one route per command with the CLI's own handlers, coercion and error shapes; the pure OpenAPI document (`x-cli-*`
   stripped) at `/openapi.json`, Swagger UI at `/docs`; `127.0.0.1` by default, optional bearer token, CORS and
-  request log. Backed by Hono and swagger-ui-dist; the design is in [cli2openapi/PLAN.md](cli2openapi/PLAN.md).
+  request log. Backed by Hono and swagger-ui-dist; the design is in [src/serve/PLAN.md](src/serve/PLAN.md).
 - The runner exports `finalizeFlags` and `parseBody`, now shared by the CLI and HTTP runners.
 
 ## 0.3.0

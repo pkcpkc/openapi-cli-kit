@@ -184,7 +184,7 @@ cli2openapi cli/tool/entry.ts --port 8787 [--host 127.0.0.1] [--cors] [--token T
 ```
 
 It binds `127.0.0.1` by default: it executes the tool locally, so it is not an auth boundary — put a `--token` or a
-proxy in front when it must leave the machine. See [cli2openapi/PLAN.md](cli2openapi/PLAN.md) for the design.
+proxy in front when it must leave the machine. See [src/serve/PLAN.md](src/serve/PLAN.md) for the design.
 
 ### The API
 

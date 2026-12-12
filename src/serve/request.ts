@@ -1,6 +1,6 @@
-import { CliError } from '../src/runner/errors.ts';
-import { coerce, finalizeFlags, usageLine } from '../src/runner/argv.ts';
-import type { Command, Parameter } from '../src/runner/spec.ts';
+import { CliError } from '../runner/errors.ts';
+import { coerce, finalizeFlags, usageLine } from '../runner/argv.ts';
+import type { Command, Parameter } from '../runner/spec.ts';
 
 /**
  * An HTTP request as the runner's `HandlerInput` arguments: path parameters become the positional args, query-string

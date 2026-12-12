@@ -1,6 +1,6 @@
-import { CliError } from '../src/runner/errors.ts';
-import type { HandlerResult } from '../src/runner/run.ts';
-import { responseFor, type CliSpec, type Command } from '../src/runner/spec.ts';
+import { CliError } from '../runner/errors.ts';
+import type { HandlerResult } from '../runner/run.ts';
+import { responseFor, type CliSpec, type Command } from '../runner/spec.ts';
 
 /**
  * A handler's outcome as an HTTP response: the status the handler returned, its body as JSON (the CLI's `--json` form;

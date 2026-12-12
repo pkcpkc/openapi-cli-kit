@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildSpec } from '../../src/dsl.ts';
-import { LIBRARY } from '../../src/library.ts';
-import { toolCli } from '../../src/tool/spec.ts';
-import { commands } from '../../src/runner/spec.ts';
-import { createApp } from '../index.ts';
+import { buildSpec } from '../src/dsl.ts';
+import { LIBRARY } from '../src/library.ts';
+import { toolCli } from '../src/tool/spec.ts';
+import { commands } from '../src/runner/spec.ts';
+import { createApp } from '../src/serve/index.ts';
 
 /**
  * Every command of every CLI in the kit must have a route: with no handlers wired, each one answers 500 “No handler”

@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildSpec, type CliDef } from '../../src/dsl.ts';
-import { loadSpec } from '../../src/runner/spec.ts';
-import type { Handlers } from '../../src/runner/run.ts';
-import { CliError } from '../../src/runner/errors.ts';
-import { createApp, serve, type RunningServer } from '../index.ts';
-import { pureSpec } from '../pure.ts';
+import { buildSpec, type CliDef } from '../src/dsl.ts';
+import { loadSpec } from '../src/runner/spec.ts';
+import type { Handlers } from '../src/runner/run.ts';
+import { CliError } from '../src/runner/errors.ts';
+import { createApp, serve, type RunningServer } from '../src/serve/index.ts';
+import { pureSpec } from '../src/serve/pure.ts';
 
 /** A small CLI: reads, writes with a body, one path parameter, a required flag, an enum and an array. */
 const def: CliDef = {
@@ -77,7 +77,7 @@ describe('pureSpec', () => {
   });
 
   it('keeps the kit\'s own document valid OpenAPI after stripping', () => {
-    const ocli = loadSpec(new URL('../../specs/ocli.openapi.json', import.meta.url));
+    const ocli = loadSpec(new URL('../specs/ocli.openapi.json', import.meta.url));
     const pure = pureSpec(ocli);
     expect(pure.openapi).toBe('3.1.0');
     expect(Object.keys(pure.paths).length).toBeGreaterThan(0);

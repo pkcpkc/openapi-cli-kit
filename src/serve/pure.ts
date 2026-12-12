@@ -1,4 +1,4 @@
-import type { CliSpec } from '../src/runner/spec.ts';
+import type { CliSpec } from '../runner/spec.ts';
 
 /**
  * The spec as pure OpenAPI 3.1: every `x-cli-*` key removed (the root `x-cli` too — it names the binary, which is a CLI

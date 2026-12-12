@@ -28,9 +28,9 @@
       "default": "./dist/src/index.js"
     },
     "./serve": {
-      "types": "./dist/cli2openapi/index.d.ts",
-      "import": "./dist/cli2openapi/index.js",
-      "default": "./dist/cli2openapi/index.js"
+      "types": "./dist/src/serve/index.d.ts",
+      "import": "./dist/src/serve/index.js",
+      "default": "./dist/src/serve/index.js"
     },
     "./schema.json": "./schema/openapi-cli-extensions.schema.json",
     "./package.json": "./package.json"

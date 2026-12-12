@@ -104,7 +104,7 @@ export function parseArgs(command: Command, argv: string[], cwd = process.cwd())
   return { args, flags };
 }
 
-/** Fills the flags not given with their schema defaults; a missing required one is a usage error. Shared by argv and HTTP (cli2openapi). */
+/** Fills the flags not given with their schema defaults; a missing required one is a usage error. Shared by argv and the HTTP server (src/serve). */
 export function finalizeFlags(command: Command, flags: Record<string, unknown>): void {
   for (const f of command.flags) {
     const key = flagKey(f);

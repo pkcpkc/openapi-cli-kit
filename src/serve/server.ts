@@ -1,9 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { serve as listen } from '@hono/node-server';
-import { parseBody, type Handlers, type Io } from '../src/runner/run.ts';
-import { CliError } from '../src/runner/errors.ts';
-import { loadSpec, commands, type CliSpec } from '../src/runner/spec.ts';
+import { parseBody, type Handlers, type Io } from '../runner/run.ts';
+import { CliError } from '../runner/errors.ts';
+import { loadSpec, commands, type CliSpec } from '../runner/spec.ts';
 import { docsHtml, swaggerAsset, swaggerAssetsDir } from './docs.ts';
 import { pureSpec } from './pure.ts';
 import { pathArgs, queryFlags, readBody } from './request.ts';

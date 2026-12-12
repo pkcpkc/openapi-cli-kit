@@ -63,7 +63,7 @@ function reportError(io: Io, err: CliError, json: boolean): void {
   else io.stderr(`error: ${err.message}\n${err.hint ? `hint: ${err.hint}\n` : ''}`);
 }
 
-/** Parses a body by its media type (JSON, or text); shared by the CLI runner and the HTTP server (cli2openapi). */
+/** Parses a body by its media type (JSON, or text); shared by the CLI runner and the HTTP server (src/serve). */
 export function parseBody(text: string, mediaType: string): unknown {
   if (!mediaType.includes('json')) return text;
   try {

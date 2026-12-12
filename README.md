@@ -41,7 +41,7 @@ magick-cli trim scan.png --fuzz 5 -o tight.png --json
 | --- | --- |
 | [docs/write-a-cli.md](docs/write-a-cli.md) | Define commands, write handlers, build the document and launcher |
 | [docs/library.md](docs/library.md) | The `ocli` command, ready-made CLIs, MCP servers as CLIs |
-| [docs/serve.md](docs/serve.md) | Serve a CLI as REST with Swagger UI ([design](docs/serve-plan.md)) |
+| [docs/serve.md](docs/serve.md) | Serve a CLI as REST with Swagger UI |
 | [docs/api.md](docs/api.md) | The package's exports at a glance |
 | [SPEC.md](SPEC.md) | The specification: `x-cli-*` extensions and conventions |
 | [schema/openapi-cli-extensions.schema.json](schema/openapi-cli-extensions.schema.json) | The extensions' JSON Schema |

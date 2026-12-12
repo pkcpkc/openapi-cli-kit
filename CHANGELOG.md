@@ -7,7 +7,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - **serve** (`src/serve`): an OpenAPI document served as REST (`openapi-cli-kit/serve`, and the `cli2openapi` launcher):
   one route per command with the CLI's own handlers, coercion and error shapes; the pure OpenAPI document (`x-cli-*`
   stripped) at `/openapi.json`, Swagger UI at `/docs`; `127.0.0.1` by default, optional bearer token, CORS and
-  request log. Backed by Hono and swagger-ui-dist; the design is in [docs/serve-plan.md](docs/serve-plan.md).
+  request log. Backed by Hono and swagger-ui-dist; see [docs/serve.md](docs/serve.md).
 - The runner exports `finalizeFlags` and `parseBody`, now shared by the CLI and HTTP runners.
 - The README is an overview; the detail docs live in [docs/](docs/) (write-a-cli, library, serve, api).
 

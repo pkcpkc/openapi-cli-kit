@@ -89,7 +89,7 @@ The kit's DSL fills these in, and a document written by hand MAY follow them:
 - Each CLI comes with an agent skill: `<skills>/<binary>/SKILL.md` written by hand, and `references/commands.md`
   generated from the document.
 - The same document may be served over REST (the kit's `openapi-cli-kit/serve`): the paths and parameters are the
-  routes, and the `x-cli-*` extensions play no part on the wire. See [src/serve/PLAN.md](src/serve/PLAN.md).
+  routes, and the `x-cli-*` extensions play no part on the wire. See [docs/serve.md](docs/serve.md).
 
 ### Focused profiles (kit-level)
 

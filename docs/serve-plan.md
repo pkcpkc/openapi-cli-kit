@@ -1,4 +1,4 @@
-# src/serve — serve a CLI's OpenAPI document as REST
+# REST server — design notes
 
 **Goal:** take any `x-cli` document (`<binary>.openapi.json`) and serve it as a plain REST API — real HTTP routes
 bound to the same handlers as the CLI, plus a pure OpenAPI 3.1 document and Swagger UI at `/docs`. The HTTP surface

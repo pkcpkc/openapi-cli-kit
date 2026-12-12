@@ -100,13 +100,18 @@ export function parseArgs(command: Command, argv: string[], cwd = process.cwd())
     }
     args[p.name] = coerce(p, positional[i], cwd);
   });
+  finalizeFlags(command, flags);
+  return { args, flags };
+}
+
+/** Fills the flags not given with their schema defaults; a missing required one is a usage error. Shared by argv and HTTP (cli2openapi). */
+export function finalizeFlags(command: Command, flags: Record<string, unknown>): void {
   for (const f of command.flags) {
     const key = flagKey(f);
     if (flags[key] !== undefined) continue;
     if (f.required) throw new CliError(400, `${f.name} is required`);
     if (f.schema.default !== undefined) flags[key] = f.schema.type === 'string' && f.schema.format === 'duration' ? parseDuration(String(f.schema.default)) : f.schema.default;
   }
-  return { args, flags };
 }
 
 /** `tool item get <id> [flags]` */

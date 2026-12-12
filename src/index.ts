@@ -3,10 +3,10 @@
  * the document, parses the arguments, prints help and maps outcomes to exit codes; you write each command's handler.
  */
 export { CliError } from './runner/errors.ts';
-export { coerce, parseArgs, parseDuration, usageLine, type ParsedArgs } from './runner/argv.ts';
+export { coerce, finalizeFlags, parseArgs, parseDuration, usageLine, type ParsedArgs } from './runner/argv.ts';
 export { commandHelp, isReadOnly, overviewHelp, typeLabel } from './runner/help.ts';
 export { EXTENSIONS_SCHEMA, lintSpec, schemaProblems } from './runner/lint.ts';
-export { plainText, runCli, type Handler, type HandlerInput, type HandlerResult, type Handlers, type Io } from './runner/run.ts';
+export { parseBody, plainText, runCli, type Handler, type HandlerInput, type HandlerResult, type Handlers, type Io } from './runner/run.ts';
 export {
   METHODS,
   commands,

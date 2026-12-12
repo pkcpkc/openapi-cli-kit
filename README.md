@@ -162,6 +162,30 @@ flowchart LR
 loads a focused schema; the CLI itself remains complete. GIMP is the reference example: `gimp-cli` has `image`,
 `layers`, `pdb` and `script` profiles. Start with one profile and add another only when the task crosses categories.
 
+### Serve a CLI over REST
+
+The same document, the same handlers, as an HTTP API: `openapi-cli-kit/serve` turns a CLI's spec into routes (paths
+and methods as they are, query parameters the flags, the request body the stdin), serves the pure OpenAPI document
+(`x-cli-*` stripped) at `/openapi.json` and Swagger UI at `/docs`. Exit codes and streams play no part; a `CliError`
+is its `{error, status, hint}` body on the matching HTTP status.
+
+```ts
+import { serve } from 'openapi-cli-kit/serve';
+
+const server = await serve(new URL('./tool.openapi.json', import.meta.url), handlers(), { port: 8787 });
+// http://127.0.0.1:8787 — GET /tool/item/get/a1, POST /tool/item/run/a1?timeout=60s, docs at /docs
+await server.close();
+```
+
+Or with the `cli2openapi` launcher, over an entry module that exports `{ spec, handlers }`:
+
+```bash
+cli2openapi cli/tool/entry.ts --port 8787 [--host 127.0.0.1] [--cors] [--token TOKEN] [--log]
+```
+
+It binds `127.0.0.1` by default: it executes the tool locally, so it is not an auth boundary — put a `--token` or a
+proxy in front when it must leave the machine. See [cli2openapi/PLAN.md](cli2openapi/PLAN.md) for the design.
+
 ### The API
 
 | Export | What |
@@ -173,6 +197,7 @@ loads a focused schema; the CLI itself remains complete. GIMP is the reference e
 | `lintSpec(spec)` | The document's problems, by SPEC.md and the extension schema |
 | `referenceText(spec)` | The commands as markdown |
 | `CliError(status, message, hint)` | A failure, by the status that maps to its exit code |
+| `serve(spec, handlers, opts)`, `createApp(spec, handlers, opts)` (from `openapi-cli-kit/serve`) | The CLI as REST, with the pure document and Swagger UI |
 | `McpClient`, `mcpCommands(tools)`, `mcpHandlers(server, commands)` | MCP servers as CLIs |
 | `parseArgs`, `findCommand`, `commands`, `overviewHelp`, `commandHelp` | The runner's parts |
 

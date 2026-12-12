@@ -14,5 +14,5 @@
       "openapi-cli-kit": ["./src/index.ts"]
     }
   },
-  "include": ["src", "library", "scripts", "tests", "vitest.config.ts"]
+  "include": ["src", "library", "cli2openapi", "scripts", "tests", "vitest.config.ts"]
 }

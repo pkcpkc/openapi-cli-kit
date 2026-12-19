@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.4.0
 
 - **serve** (`src/serve`): an OpenAPI document served as REST (`openapi-cli-kit/serve`, and the `cli2openapi` launcher):
   one route per command with the CLI's own handlers, coercion and error shapes; the pure OpenAPI document (`x-cli-*`

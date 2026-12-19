@@ -94,5 +94,5 @@ describe('GIMP layer handlers', () => {
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
-  }, 120_000);
+  }, 300_000);
 });

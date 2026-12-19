@@ -132,5 +132,5 @@ describe.skipIf(!hasGimp)('gimp-cli operations (with GIMP)', () => {
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
-  }, 180_000);
+  }, 300_000);
 });

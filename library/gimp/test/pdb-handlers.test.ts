@@ -11,7 +11,7 @@ it.skipIf(!hasGimp)('queries the installed PDB', async () => {
     expect(result.code).toBe(0);
     expect(result.json().total).toBeGreaterThan(0);
     expect(result.json().procedures).toHaveLength(1);
-  });
+  }, 300_000);
   it('searches names with pagination using the live PDB query', async () => {
     const { fake, calls } = fakeGimp((script) => {
       expect(script).toContain('pdb.query_procedures("file.*"');

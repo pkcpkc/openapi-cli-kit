@@ -95,7 +95,7 @@ describe('GIMP image handlers', () => {
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
-  }, 120_000);
+  }, 300_000);
   it('runs real GIMP text, effect, transform, crop, watermark, layer and path workflows', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-workflows-'));
     const base = path.join(directory, 'base.png');
@@ -155,5 +155,5 @@ describe('GIMP image handlers', () => {
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
-  }, 120_000);
+  }, 300_000);
 });

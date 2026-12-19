@@ -6,7 +6,7 @@ import { gimpHandlers } from '../handlers.ts';
 import { hasGimp, runGimpCli, solidPng } from './support.ts';
 
 describe('GIMP layer handlers', () => {
-  it('creates nested groups and applies group masks, filters, visibility, moves, deletion and merges', async () => {
+  it.skipIf(!hasGimp)('creates nested groups and applies group masks, filters, visibility, moves, deletion and merges', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-groups-'));
     const base = path.join(directory, 'base.png');
     const overlay = path.join(directory, 'overlay.png');

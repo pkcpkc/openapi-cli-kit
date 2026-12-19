@@ -22,7 +22,7 @@ describe('GIMP script handler', () => {
     expect(result.json()).toEqual({ script: scriptFile, stdout: 'custom task\n', result: { done: true } });
     fs.rmSync(directory, { recursive: true, force: true });
   });
-  it('runs a custom Python script in GIMP and returns its output', async () => {
+  it.skipIf(!hasGimp)('runs a custom Python script in GIMP and returns its output', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-script-live-'));
     const scriptFile = path.join(directory, 'task.py');
     fs.writeFileSync(scriptFile, 'print("script ran")\nresult = {"gimp_available": Gimp is not None}\n');

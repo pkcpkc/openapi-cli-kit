@@ -60,7 +60,7 @@ describe('GIMP image handlers', () => {
     expect(fs.readdirSync(directory).filter((name) => name.startsWith('.'))).toEqual([]);
     fs.rmSync(directory, { recursive: true, force: true });
   });
-  it('assembles, inspects, exports and adds a mask to a real multi-format project', async () => {
+  it.skipIf(!hasGimp)('assembles, inspects, exports and adds a mask to a real multi-format project', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-live-'));
     const base = path.join(directory, 'base.png');
     const overlay = path.join(directory, 'overlay.png');
@@ -96,7 +96,7 @@ describe('GIMP image handlers', () => {
       fs.rmSync(directory, { recursive: true, force: true });
     }
   }, 300_000);
-  it('runs real GIMP text, effect, transform, crop, watermark, layer and path workflows', async () => {
+  it.skipIf(!hasGimp)('runs real GIMP text, effect, transform, crop, watermark, layer and path workflows', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'gimp-cli-workflows-'));
     const base = path.join(directory, 'base.png');
     const logo = path.join(directory, 'logo.png');
